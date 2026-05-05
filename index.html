@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>컬러 심리진단 앱</title>
+
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="https://html2canvas.hertzen.com/dist/html2canvas.min.js"></script>
+
+</head>
+
+<body class="bg-gradient-to-br from-purple-50 to-pink-50 p-5">
+
+<h1 class="text-2xl font-bold text-center mb-2">🧠 컬러 심리진단</h1>
+
+<div class="text-center text-purple-600 font-bold mb-3">
+퍼스널매니지먼트
+</div>
+
+<input id="userName" placeholder="이름 입력"
+class="w-full p-2 border mb-4 rounded">
+
+<p class="text-center mb-3">마음에 드는 색 3개 선택</p>
+
+<div id="grid" class="grid grid-cols-3 gap-3"></div>
+
+<button onclick="analyze()" 
+class="bg-purple-600 text-white w-full py-2 mt-4 rounded">
+진단 결과 보기
+</button>
+
+<div id="result" class="mt-5 hidden"></div>
+
+<script>
+
+const colors = [
+{n:"노랑",c:"#ffe600"},
+{n:"주황",c:"#ff8c00"},
+{n:"초록",c:"#4caf50"},
+{n:"파랑",c:"#3f51b5"},
+{n:"빨강",c:"#e53935"},
+{n:"보라",c:"#8e24aa"},
+{n:"회색",c:"#9e9e9e"},
+{n:"흰색",c:"#ffffff"},
+{n:"분홍",c:"#f06292"}
+];
+
+const colorData = {
+노랑:{base:"낙관적이고 창의적",now:"집중 분산",heal:"목표 설정 필요"},
+주황:{base:"사교적",now:"관계 욕구 증가",heal:"소통 필요"},
+초록:{base:"안정형",now:"회복 필요",heal:"휴식 필요"},
+파랑:{base:"이성적",now:"감정 억제",heal:"표현 필요"},
+빨강:{base:"리더형",now:"스트레스",heal:"운동 필요"},
+보라:{base:"감성형",now:"내면 탐색",heal:"창작 필요"},
+회색:{base:"신중형",now:"무기력",heal:"결단 필요"},
+흰색:{base:"완벽주의",now:"리셋 욕구",heal:"정리 필요"},
+분홍:{base:"공감형",now:"감정 의존",heal:"자기돌봄 필요"}
+};
+
+let selected = [];
+
+const grid = document.getElementById("grid");
+
+colors.forEach(d=>{
+let div=document.createElement("div");
+div.className="p-4 text-center rounded shadow cursor-pointer";
+div.style.background=d.c;
+div.innerText=d.n;
+
+div.onclick=()=>{
+if(selected.length<3){
+selected.push(d.n);
+div.style.border="3px solid black";
+}
+};
+
+grid.appendChild(div);
+});
+
+function analyze(){
+
+if(selected.length<3){
+alert("색 3개 선택해주세요");
+return;
+}
+
+const name = document.getElementById("userName").value || "익명";
+const today = new Date().toLocaleDateString();
+
+const r = document.getElementById("result");
+
+r.innerHTML = `
+<div class="p-5 rounded-xl shadow-lg bg-white">
+
+<div class="text-center text-purple-600 font-bold mb-2">
+퍼스널매니지먼트
+</div>
+
+<h2 class="text-xl font-bold text-center mb-3">
+📄 컬러 심리진단 리포트
+</h2>
+
+<div class="text-sm mb-3 text-gray-600">
+이름: ${name} <br>
+날짜: ${today}
+</div>
+
+<hr class="mb-3">
+
+<div class="mb-3 p-3 rounded bg-gray-100">
+<b>1. 타고난 성향</b><br>
+${colorData[selected[0]].base}
+</div>
+
+<div class="mb-3 p-3 rounded bg-gray-100">
+<b>2. 현재 상태</b><br>
+${colorData[selected[1]].now}
+</div>
+
+<div class="mb-3 p-3 rounded bg-gray-100">
+<b>3. 힐링 방향</b><br>
+${colorData[selected[2]].heal}
+</div>
+
+<div id="aiBox" class="mt-3 p-3 bg-purple-50 rounded text-center">
+💡 AI 코멘트 생성 버튼을 눌러주세요
+</div>
+
+<button onclick="generateAI()" 
+class="bg-purple-600 text-white w-full py-2 mt-3 rounded">
+AI 코멘트 생성
+</button>
+
+<button onclick="saveImage()" 
+class="bg-blue-500 text-white w-full py-2 mt-2 rounded">
+📸 이미지 저장
+</button>
+
+<div class="mt-4 text-center text-xs text-gray-400">
+© 퍼스널매니지먼트
+</div>
+
+</div>
+`;
+
+r.classList.remove("hidden");
+}
+
+function generateAI(){
+
+document.getElementById("aiBox").innerHTML = `
+✨ 당신은 ${selected[0]} 성향을 가진 사람으로,<br>
+현재 ${selected[1]} 상태를 경험하고 있습니다.<br>
+지금은 ${selected[2]} 방향으로 자신을 돌보는 것이 중요합니다.<br>
+당신은 충분히 잘하고 있습니다 🌿
+`;
+
+}
+
+function saveImage(){
+
+html2canvas(document.getElementById("result"),{
+scale:3
+}).then(canvas=>{
+let link=document.createElement("a");
+link.download="color_report.png";
+link.href=canvas.toDataURL();
+link.click();
+});
+
+}
+
+</script>
+
+</body>
+</html>
